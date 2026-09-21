@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New-Project Call Funnel</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --border: #2a2e38;
+    --text: #e7e9ee;
+    --muted: #9aa1ae;
+    --booked: #3fb950;
+    --later: #d29922;
+    --never: #f85149;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 32px 24px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin: 0 0 28px; }
+  .top-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  button {
+    background: var(--accent);
+    color: #0b1220;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .secondary-btn { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .verify-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0 24px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .verify-box strong { color: var(--text); }
+  .verify-box .muted { color: var(--muted); }
+  .verify-box .warn { color: var(--later); }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 24px 0 32px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .card .value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+  .card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+  details.monthly-details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 32px; }
+  details.monthly-details summary { cursor: pointer; font-size: 15px; font-weight: 600; list-style: none; }
+  details.monthly-details summary::-webkit-details-marker { display: none; }
+  details.monthly-details summary::before { content: '\25B8'; display: inline-block; margin-right: 6px; transition: transform 0.15s; }
+  details.monthly-details[open] summary::before { transform: rotate(90deg); }
+  details.monthly-details table { margin-top: 14px; }
+  .error { color: var(--never); font-size: 13px; margin-top: 12px; display: none; }
+  .loading { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .cache-note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .deal-section { margin-top: 32px; }
+  .deal-section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .deal-section-header h2 { margin: 0; font-size: 15px; }
+  .deal-section-header .count { color: var(--muted); font-size: 12px; }
+  .deal-filter {
+    background: #0b0d11;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    width: 220px;
+  }
+  .deal-filter::placeholder { color: var(--muted); }
+  .deal-table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .deal-table-wrap table { width: 100%; }
+  .deal-table-wrap thead th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    z-index: 1;
+  }
+  .deal-table-wrap td, .deal-table-wrap th { white-space: nowrap; }
+  .deal-table-wrap td:first-child { text-align: left; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+  .deal-table-wrap a { color: var(--accent); text-decoration: none; }
+  .deal-table-wrap a:hover { text-decoration: underline; }
+  .stage-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #21262d;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .no-rows { color: var(--muted); font-size: 13px; padding: 14px; text-align: center; }
+
+  .stage-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .stage-chip {
+    background: #0b0d11;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stage-chip:hover { border-color: var(--accent); color: var(--text); }
+  .stage-chip.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 600; }
+  .stage-chip .n { opacity: 0.75; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-row">
+    <div>
+      <h1>New-Project Call Funnel</h1>
+      <p class="subtitle">All calls -&gt; booked on call -&gt; later booked -&gt; never booked (source: HubSpot deals)</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="refreshBtn">Refresh</button>
+      <button id="verifyBtn" class="secondary-btn">Verify via history scan</button>
+    </div>
+  </div>
+
+  <p class="loading" id="loading">Loading...</p>
+  <p class="error" id="error"></p>
+  <p class="cache-note" id="cacheNote"></p>
+
+  <div class="verify-box" id="verifyBox" style="display:none;"></div>
+
+  <div id="content" style="display:none;">
+    <div class="cards">
+      <div class="card">
+        <div class="label">Total calls</div>
+        <div class="value" id="totalCalls">-</div>
+        <div class="sub">approx., by deal count</div>
+      </div>
+      <div class="card">
+        <div class="label">Booked on call</div>
+        <div class="value" id="bookedOnCall">-</div>
+        <div class="sub" id="bookedOnCallPct">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Later booked</div>
+        <div class="value" id="laterBooked">-</div>
+        <div class="sub" id="laterBookedPct">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Never booked</div>
+        <div class="value" id="neverBooked">-</div>
+        <div class="sub" id="neverBookedPct">-</div>
+      </div>
+    </div>
+
+    <details class="monthly-details">
+      <summary>Monthly breakdown</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Calls</th>
+            <th>Booked on call</th>
+            <th>Later booked</th>
+            <th>Never booked</th>
+            <th>Booked %</th>
+            <th>Never %</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyBody"></tbody>
+      </table>
+    </details>
+
+    <div class="deal-section">
+      <div class="deal-section-header">
+        <h2>Booked on call <span class="count" id="bookedOnCallCount"></span></h2>
+        <input class="deal-filter" type="text" placeholder="Filter by name..." data-target="bookedOnCall" />
+      </div>
+      <div class="stage-chips" id="bookedOnCallChips"></div>
+      <div class="deal-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Deal name</th><th>Stage</th><th>Created</th><th>Appointment</th></tr>
+          </thead>
+          <tbody id="bookedOnCallBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="deal-section">
+      <div class="deal-section-header">
+        <h2>Later booked <span class="count" id="laterBookedCount"></span></h2>
+        <input class="deal-filter" type="text" placeholder="Filter by name..." data-target="laterBooked" />
+      </div>
+      <div class="stage-chips" id="laterBookedChips"></div>
+      <div class="deal-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Deal name</th><th>Stage</th><th>Created</th><th>Appointment</th></tr>
+          </thead>
+          <tbody id="laterBookedBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="deal-section">
+      <div class="deal-section-header">
+        <h2>Never booked <span class="count" id="neverBookedCount"></span></h2>
+        <input class="deal-filter" type="text" placeholder="Filter by name..." data-target="neverBooked" />
+      </div>
+      <div class="stage-chips" id="neverBookedChips"></div>
+      <div class="deal-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Deal name</th><th>Stage</th><th>Created</th><th>Appointment</th></tr>
+          </thead>
+          <tbody id="neverBookedBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  let dealsByBucket = { bookedOnCall: [], laterBooked: [], neverBooked: [] };
+  let stageBreakdownByBucket = { bookedOnCall: [], laterBooked: [], neverBooked: [] };
+  let activeStageByBucket = { bookedOnCall: null, laterBooked: null, neverBooked: null };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '-' : d.toLocaleDateString();
+  }
+
+  function renderDealRows(bucketKey, filterText) {
+    const tbody = $(bucketKey + 'Body');
+    const rows = dealsByBucket[bucketKey] || [];
+    const needle = (filterText || '').trim().toLowerCase();
+    const activeStage = activeStageByBucket[bucketKey];
+
+    let filtered = rows;
+    if (needle) filtered = filtered.filter(d => d.name.toLowerCase().includes(needle));
+    if (activeStage) filtered = filtered.filter(d => d.stageLabel === activeStage);
+
+    if (!filtered.length) {
+      const parts = [];
+      if (needle) parts.push('match "' + escapeHtml(filterText) + '"');
+      if (activeStage) parts.push('are in stage "' + escapeHtml(activeStage) + '"');
+      tbody.innerHTML = '<tr><td colspan="4" class="no-rows">No deals' + (parts.length ? ' ' + parts.join(' and ') : '') + '</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(d =>
+      '<tr>' +
+        '<td><a href="' + escapeHtml(d.url) + '" target="_blank" rel="noopener">' + escapeHtml(d.name) + '</a></td>' +
+        '<td><span class="stage-pill">' + escapeHtml(d.stageLabel) + '</span></td>' +
+        '<td>' + formatDate(d.createdAt) + '</td>' +
+        '<td>' + formatDate(d.appointmentSet) + '</td>' +
+      '</tr>'
+    ).join('');
+  }
+
+  function renderStageChips(bucketKey) {
+    const container = $(bucketKey + 'Chips');
+    const breakdown = stageBreakdownByBucket[bucketKey] || [];
+    const activeStage = activeStageByBucket[bucketKey];
+
+    const allChip = '<span class="stage-chip' + (!activeStage ? ' active' : '') + '" data-stage="">All <span class="n">(' +
+      (dealsByBucket[bucketKey] || []).length.toLocaleString() + ')</span></span>';
+
+    const stageChips = breakdown.map(s =>
+      '<span class="stage-chip' + (activeStage === s.stageLabel ? ' active' : '') + '" data-stage="' + escapeHtml(s.stageLabel) + '">' +
+        escapeHtml(s.stageLabel) + ' <span class="n">(' + s.count.toLocaleString() + ')</span>' +
+      '</span>'
+    ).join('');
+
+    container.innerHTML = allChip + stageChips;
+
+    container.querySelectorAll('.stage-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeStageByBucket[bucketKey] = chip.dataset.stage || null;
+        renderStageChips(bucketKey);
+        renderDealRows(bucketKey, document.querySelector('[data-target="' + bucketKey + '"]').value);
+      });
+    });
+  }
+
+  async function loadFunnel(forceRefresh) {
+    $('loading').style.display = 'block';
+    $('error').style.display = 'none';
+    $('content').style.display = 'none';
+    $('refreshBtn').disabled = true;
+
+    try {
+      const url = '/api/dashboard/funnel' + (forceRefresh ? '?refresh=1' : '');
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        const body = await resp.json().catch(() => ({}));
+        throw new Error(body.error?.message || body.error || ('HTTP ' + resp.status));
+      }
+      const data = await resp.json();
+      render(data);
+    } catch (e) {
+      $('error').textContent = 'Failed to load funnel data: ' + (e.message || e);
+      $('error').style.display = 'block';
+    } finally {
+      $('loading').style.display = 'none';
+      $('refreshBtn').disabled = false;
+    }
+  }
+
+  function render(data) {
+    const t = data.totals;
+    const r = data.rates;
+    lastQuickTotalCalls = t.totalCalls;
+
+    $('totalCalls').textContent = t.totalCalls.toLocaleString();
+    $('bookedOnCall').textContent = t.bookedOnCall.toLocaleString();
+    $('bookedOnCallPct').textContent = r.bookedOnCallPct + '% of all calls';
+    $('laterBooked').textContent = t.laterBooked.toLocaleString();
+    $('laterBookedPct').textContent = r.laterBookedPct + '% of all calls';
+    $('neverBooked').textContent = t.neverBooked.toLocaleString();
+    $('neverBookedPct').textContent = r.neverBookedPct + '% of all calls';
+
+    const tbody = $('monthlyBody');
+    tbody.innerHTML = '';
+    for (const m of data.monthly) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + m.month + '</td>' +
+        '<td>' + m.totalCalls.toLocaleString() + '</td>' +
+        '<td>' + m.bookedOnCall.toLocaleString() + '</td>' +
+        '<td>' + m.laterBooked.toLocaleString() + '</td>' +
+        '<td>' + m.neverBooked.toLocaleString() + '</td>' +
+        '<td>' + m.bookedOnCallPct + '%</td>' +
+        '<td>' + m.neverBookedPct + '%</td>';
+      tbody.appendChild(tr);
+    }
+
+    $('cacheNote').textContent = data.cached
+      ? 'Showing cached data from ' + new Date(data.generatedAt).toLocaleTimeString() + ' (cache refreshes every ~90s). Click Refresh to force a live query.'
+      : 'Live data as of ' + new Date(data.generatedAt).toLocaleTimeString() + '.';
+
+    dealsByBucket = data.deals || { bookedOnCall: [], laterBooked: [], neverBooked: [] };
+    stageBreakdownByBucket = data.stageBreakdown || { bookedOnCall: [], laterBooked: [], neverBooked: [] };
+    $('bookedOnCallCount').textContent = '(' + dealsByBucket.bookedOnCall.length.toLocaleString() + ')';
+    $('laterBookedCount').textContent = '(' + dealsByBucket.laterBooked.length.toLocaleString() + ')';
+    $('neverBookedCount').textContent = '(' + dealsByBucket.neverBooked.length.toLocaleString() + ')';
+
+    ['bookedOnCall', 'laterBooked', 'neverBooked'].forEach((bucketKey) => {
+      renderStageChips(bucketKey);
+      renderDealRows(bucketKey, document.querySelector('[data-target="' + bucketKey + '"]').value);
+    });
+
+    $('content').style.display = 'block';
+  }
+
+  document.querySelectorAll('.deal-filter').forEach((input) => {
+    input.addEventListener('input', () => renderDealRows(input.dataset.target, input.value));
+  });
+
+  let lastQuickTotalCalls = null;
+
+  async function runVerify(forceRefresh) {
+    const btn = $('verifyBtn');
+    const box = $('verifyBox');
+    btn.disabled = true;
+    const prevLabel = btn.textContent;
+    btn.textContent = 'Scanning deal history... (can take a minute or two)';
+    box.style.display = 'block';
+    box.innerHTML = '<span class="muted">Scanning every deal in our pipeline since the earliest known AI-agent deal, checking each one\'s name history for renames. This can take a minute or two the first time...</span>';
+
+    try {
+      const url = '/api/dashboard/funnel/verify' + (forceRefresh ? '?refresh=1' : '');
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        const body = await resp.json().catch(() => ({}));
+        throw new Error(body.error?.message || body.error || ('HTTP ' + resp.status));
+      }
+      const data = await resp.json();
+      const t = data.totals;
+      const recovered = lastQuickTotalCalls != null ? t.totalCalls - lastQuickTotalCalls : null;
+      const recoveredLine = recovered != null
+        ? (recovered > 0
+            ? '<span class="warn">+' + recovered.toLocaleString() + ' deals recovered</span> that had been renamed away from "AI agent deal" / "AI Voice Agent" (missed by the quick, name-based count).'
+            : 'No renamed deals found beyond what the quick count already shows.')
+        : '';
+
+      box.innerHTML =
+        '<div><strong>History-verified totals</strong> ' +
+          '<span class="muted">(scanned ' + data.scan.candidatesScanned.toLocaleString() + ' candidate deals created since ' + new Date(data.scan.sinceDate).toLocaleDateString() + ')</span></div>' +
+        '<div style="margin-top:6px;">Total calls: <strong>' + t.totalCalls.toLocaleString() + '</strong> &middot; ' +
+          'Booked on call: <strong>' + t.bookedOnCall.toLocaleString() + '</strong> &middot; ' +
+          'Later booked: <strong>' + t.laterBooked.toLocaleString() + '</strong> &middot; ' +
+          'Never booked: <strong>' + t.neverBooked.toLocaleString() + '</strong></div>' +
+        (recoveredLine ? '<div style="margin-top:6px;">' + recoveredLine + '</div>' : '') +
+        '<div class="muted" style="margin-top:6px;">' + (data.cached ? 'Cached result from ' + new Date(data.generatedAt).toLocaleString() + ' (this scan is cached for 4 hours).' : 'Fresh scan completed at ' + new Date(data.generatedAt).toLocaleTimeString() + '.') + '</div>';
+    } catch (e) {
+      box.innerHTML = '<span style="color:var(--never);">History scan failed: ' + (e.message || e) + '</span>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevLabel;
+    }
+  }
+
+  $('refreshBtn').addEventListener('click', () => loadFunnel(true));
+  $('verifyBtn').addEventListener('click', () => runVerify(false));
+  loadFunnel(false);
+</script>
+</body>
+</html>

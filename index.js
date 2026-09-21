@@ -7,6 +7,7 @@ const existingProjectRoutes = require('./src/routers/existingProjectRoutes');
 const dispositioningRoutes = require('./src/routers/dispositioningRoutes');
 const rfiRoutes = require('./src/routers/rfiRoutes');
 const calendarStatusRoutes = require('./src/routers/calendarStatusRoutes');
+const dashboardRoutes = require('./src/routers/dashboardRoutes');
 const { startCalendarStatusMonitor } = require('./src/services/roundRobinCalendarMonitor');
 
 const app = express();
@@ -27,6 +28,7 @@ app.use('/api/existing', existingProjectRoutes);
 app.use('/api/dispositioning', dispositioningRoutes);
 app.use('/api/rfi', rfiRoutes);
 app.use('/api/calendar-status', calendarStatusRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 app.listen(port, () => {
     console.log(`Server running at: ${port}`);
