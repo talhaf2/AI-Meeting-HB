@@ -1,5 +1,6 @@
 const twilio = require('twilio');
 const axios = require('axios');
+const { linksToSalesHub, salesHubContactUrl } = require('../utils/slackLinks');
 
 let _sendSlackMessageToChannel = null;
 let _mentionByEmail = null;
@@ -39,7 +40,9 @@ function trimSummary(text, maxLen = 220) {
 }
 
 const HUBSPOT_PORTAL_ID = process.env.HUBSPOT_PORTAL_ID || '45924609';
+// Contact link for Slack: HubSpot by default; SLACK_LINK_TARGET=saleshub switches to Sales Hub.
 function hsContactUrl(contactId) {
+  if (linksToSalesHub()) return salesHubContactUrl(contactId);
   return `https://app.hubspot.com/contacts/${HUBSPOT_PORTAL_ID}/record/0-1/${contactId}`;
 }
 function hsDealUrl(dealId) {
@@ -235,7 +238,7 @@ exports.webhookRetellRfi = async (req, res) => {
 
       const caller = toE164 || phoneRaw || 'n/a';
       const contactLine = contactId
-        ? `*HubSpot Contact:* <${hsContactUrl(contactId)}|View Contact>`
+        ? `*${linksToSalesHub() ? 'Contact' : 'HubSpot Contact'}:* <${hsContactUrl(contactId)}|View Contact>`
         : '';
       const notFoundLine = !contactId
         ? `${(await getCsaMentions()) || '<!channel>'}\n⚠️ *Contact not found by phone* — it might be a new contact.`

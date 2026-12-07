@@ -5,6 +5,7 @@ const twilio = require('twilio');
 const { json } = require('express');
 const { sendCallSlackMessage, sendSlackMessageToChannel, mentionsFromEmails } = require('../services/slackService');
 const { normalizeProjectRole } = require('../utils/projectRole');
+const { linksToSalesHub, salesHubDealUrl } = require('../utils/slackLinks');
 
 const HUBSPOT_API_KEY = process.env.HUBSPOT_API_KEY;
 const DEFAULT_TIMEZONE = process.env.DEFAULT_TIMEZONE || 'America/Los_Angeles'; // Pacific Time
@@ -22,7 +23,9 @@ function hsContactUrl(contactId) {
   return `https://app.hubspot.com/contacts/${HUBSPOT_PORTAL_ID}/record/0-1/${contactId}`;
 }
 
+// Deal link for Slack: HubSpot by default; SLACK_LINK_TARGET=saleshub switches to Sales Hub.
 function hsDealUrl(dealId) {
+  if (linksToSalesHub()) return salesHubDealUrl(dealId);
   return `https://app.hubspot.com/contacts/${HUBSPOT_PORTAL_ID}/record/0-3/${dealId}`;
 }
 
