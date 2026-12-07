@@ -9,6 +9,13 @@ const { normalizeProjectRole } = require('../utils/projectRole');
 const axios = require('axios');
 const { DateTime } = require('luxon');
 const { HUB_URL, headers } = require('../../config/constants');
+const { linksToSalesHub, salesHubContactUrl } = require('../utils/slackLinks');
+
+// Contact link for Slack: HubSpot by default; SLACK_LINK_TARGET=saleshub switches to Sales Hub.
+function slackContactUrl(contactId) {
+    if (linksToSalesHub()) return salesHubContactUrl(contactId);
+    return `https://app.hubspot.com/contacts/45924609/record/0-1/${contactId}`;
+}
 
 let _withRetry = null;
 async function withRetry(fn, retries, delayMs) {
@@ -269,7 +276,7 @@ exports.webapge = async (req, res) => {
                 text: {
                     type: "mrkdwn",
                     text:
-                        `<https://app.hubspot.com/contacts/45924609/record/0-1/${contactId}|View Contact>\n` +
+                        `<${slackContactUrl(contactId)}|View Contact>\n` +
                         `*From Huspot Appointments*\n` +
                         `Appointment set for ${appointmentFor}\n` +
                         `Date/time: *${formattedTime}*\n\n` +
@@ -471,7 +478,7 @@ exports.webapgeOutcomeChange = async (req, res) => {
         }
 
         const msg =
-            `<https://app.hubspot.com/contacts/45924609/record/0-1/${hs_object_id}>\n\n` +
+            `<${slackContactUrl(hs_object_id)}>\n\n` +
             `${title}` +
 
             `${d_t}` +
